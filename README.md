@@ -65,16 +65,31 @@ Custom modules:
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
+
+```
 AirCanvas/
 │
-├── main.py
-├── vision/
-├── state/
-├── drawing/
-├── utils/
-├── requirements.txt
-└── README.md
+├── main.py                 # Main application entry point
+├── requirements.txt        # Project dependencies
+├── README.md               # Project documentation
+│
+├── vision/                 # Hand tracking & gesture recognition
+│   ├── hand_tracking.py
+│   └── gesture_classifier.py
+│
+├── state/                  # Gesture state management
+│   ├── gesture_fsm.py
+│   └── swipe_detector.py
+│
+├── drawing/                # Drawing logic & shape correction
+│   ├── canvas.py
+│   ├── stroke_engine.py
+│   └── shape_corrector.py
+│
+└── utils/                  # Utility modules
+    └── pdf_saver.py        # Export canvas as PDF
+```
 
 
 ---
