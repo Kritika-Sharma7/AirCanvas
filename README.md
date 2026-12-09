@@ -1,4 +1,10 @@
-# ✋ AirCanvas X
+# AirCanvas X
+
+<div align="center">
+<img src="docs/aircanvas-banner.svg" width="100%" alt="AirCanvas X — gesture-controlled drawing" />
+</div>
+
+`Python` · `OpenCV` · `MediaPipe Hands` · `NumPy` · `ReportLab`
 
 AirCanvas X is a **gesture-controlled virtual whiteboard** that allows users to draw, erase, select tools, auto-correct shapes, undo/redo actions, and export their drawings — all **without touching the screen**.
 
@@ -19,7 +25,7 @@ The system uses **Computer Vision and hand gesture recognition** to create a nat
 - **Free draw mode**
 
 **Smart Shape Correction**
-- Rough sketches automatically convert into clean shapes.
+- Sketches are converted into geometric shapes when a shape tool is selected; free drawing remains uncorrected.
 
 **Full Hand Eraser**
 - Open palm activates **ERASE mode**
@@ -30,21 +36,29 @@ The system uses **Computer Vision and hand gesture recognition** to create a nat
 - ✌️ Swipe right → Redo
 
 **Dwell-Based Save Button**
-- Hover over **SAVE button for 5 seconds**
+- Hover over **SAVE button for 3 seconds**
 - Canvas automatically exported as **PDF**
 
 ---
 
 ## 🧠 System Design
 
-The system operates using a **gesture-driven Finite State Machine (FSM)**:
+The gesture classifier and persistence-based FSM start in `IDLE`. Recognized intents include `DRAW`, `SELECT`, `PAUSE` and `COMMAND`. An open-palm override activates `ERASE` in the main loop.
 
-- `DRAW`
-- `SELECT`
-- `PAUSE`
-- `ERASE`
+```mermaid
+flowchart TD
+ A[Webcam frame] --> B[MediaPipe hand landmarks]
+ B --> C[Gesture classifier]
+ C --> D[Gesture FSM]
+ D --> E[Draw / select / pause]
+ B --> F[Open-palm eraser and swipe detection]
+ E --> G[Canvas and shape tools]
+ F --> G
+ G --> H[Display]
+ G --> I[PDF export]
+```
 
-This ensures stable gesture interaction and prevents command conflicts.
+The diagram follows the inspected main loop and gesture modules.
 
 ---
 
@@ -94,22 +108,24 @@ AirCanvas/
 
 ---
 
-## ▶️ How to Run
+## How to run
 
-1. Clone the repository
-git clone https://github.com/yourusername/AirCanvas-X.git
-cd AirCanvas-X
+A working webcam and Python environment compatible with the legacy MediaPipe Hands API are required. Python 3.11 is a suggested starting point, not a tested configuration.
 
+```bash
+git clone https://github.com/Kritika-Sharma7/AirCanvas.git
+cd AirCanvas
+python -m venv .venv
+```
 
-2. Install dependencies
-pip install -r requirements.txt
+Activate the environment (`.venv\\Scripts\\activate` on Windows or `source .venv/bin/activate` on macOS/Linux).
 
-
-3. Run the project
+```bash
+python -m pip install opencv-python "mediapipe==0.10.21" numpy reportlab pillow
 python main.py
+```
 
-
----
+The existing `requirements.txt` is empty. These explicit dependencies are based on inspected imports; installation and webcam operation have not been tested.
 
 ## 🖐 Gesture Controls
 
@@ -117,9 +133,17 @@ python main.py
 |------|------|
 | Index Finger | Draw |
 | Open Palm | Erase |
+| Closed fist | Pause |
+| Index + middle fingers | Select |
 | Two Finger Swipe Left | Undo |
 | Two Finger Swipe Right | Redo |
 | Hover on Tool | Select Tool |
-| Hover on SAVE (5s) | Export PDF |
+| Hover on SAVE (3s) | Export PDF |
 
 ---
+
+## Limitations
+
+The tracker is configured for one hand. Gesture recognition uses landmark-position rules and may be affected by lighting, occlusion and hand orientation. Actual webcam performance has not been independently tested.
+
+<div align="center"><sub>KS / DIGITAL LAB · DESIGNED TO LEARN. BUILT TO CREATE.</sub></div>
